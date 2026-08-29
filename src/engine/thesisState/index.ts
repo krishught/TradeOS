@@ -1,0 +1,2 @@
+import {ThesisState,Bias} from '../../types';
+export function transition(prev:ThesisState,bias:Bias,confidence:number,meaningfulConflict:boolean):ThesisState{if(bias==='NEUTRAL')return prev==='ACTIVE'?'THREATENED':'OBSERVING';if(meaningfulConflict)return prev==='ACTIVE'?'THREATENED':'FORMING';if(confidence>=70)return 'ACTIVE';if(confidence>=55)return 'CONFIRMED';if(confidence>=35)return 'FORMING';return 'OBSERVING'}

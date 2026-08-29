@@ -1,0 +1,3 @@
+import type {Evidence,Thesis} from '../../types';
+export type EvidenceNode={id:string;label:string;value:string;score:number;effect:'SUPPORTS'|'CONFLICTS'|'NEUTRAL';children:EvidenceNode[]};
+export function buildEvidenceGraph(thesis:Thesis,extras:Evidence[]=[]):EvidenceNode{return{id:'thesis',label:`${thesis.bias} THESIS`,value:`${thesis.confidence}/100 · ${thesis.state}`,score:thesis.confidence,effect:'NEUTRAL',children:[...thesis.reasons,...extras].map(e=>({id:e.id,label:e.label,value:e.value,score:e.score,effect:e.kind==='positive'?'SUPPORTS':e.kind==='negative'?'CONFLICTS':'NEUTRAL',children:[]}))}}

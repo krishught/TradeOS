@@ -1,0 +1,8 @@
+import type {Candle} from '../../types';
+import {indicators} from '../indicators';
+import {regime} from '../regime';
+import {detectStructure} from '../structure';
+export type TimeframeContext={timeframe:string;bias:'BULLISH'|'BEARISH'|'NEUTRAL';confidence:number;reason:string};
+function aggregate(c:Candle[],factor:number){const out:Candle[]=[];for(let i=0;i<c.length;i+=factor){const g=c.slice(i,i+factor);if(!g.length)continue;out.push({time:g[0].time,open:g[0].open,high:Math.max(...g.map(x=>x.high)),low:Math.min(...g.map(x=>x.low)),close:g.at(-1)!.close,volume:g.reduce((s,x)=>s+x.volume,0)})}return out}
+function context(c:Candle[],tf:string):TimeframeContext{if(c.length<30)return{timeframe:tf,bias:'NEUTRAL',confidence:0,reason:'Insufficient history'};const i=indicators(c), ema50=i.ema50??0, ema200=i.ema200??0, rsi=i.rsi??50, ev=detectStructure(c).at(-1);let score=0;if(ema50>ema200)score+=35;else score-=35;if(rsi>55)score+=20;else if(rsi<45)score-=20;if(ev?.direction==='BULLISH')score+=25;if(ev?.direction==='BEARISH')score-=25;const bias=score>12?'BULLISH':score<-12?'BEARISH':'NEUTRAL';return{timeframe:tf,bias,confidence:Math.min(100,Math.abs(score)+regime(c).confidence/3),reason:`EMA ${ema50>ema200?'bullish':'bearish'} · RSI ${rsi.toFixed(1)} · ${ev?.type||'structure stable'}`}}
+export function analyzeMultiTimeframe(c:Candle[]){const m5=context(c,'5m');const m15=context(aggregate(c,3),'15m');const h1=context(aggregate(c,12),'1H');const h4=context(aggregate(c,48),'4H');return{contexts:[m5,m15,h1,h4],regime:regime(aggregate(c,48)),alignment:[m15,h1,h4].filter(x=>x.bias!=='NEUTRAL').length?new Set([m15,h1,h4].map(x=>x.bias)).size===1:false}}

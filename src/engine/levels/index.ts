@@ -1,0 +1,4 @@
+import type {Candle} from '../../types';
+export type KeyLevel={price:number;type:'SUPPORT'|'RESISTANCE'|'PDH'|'PDL';strength:number};
+export function detectKeyLevels(c:Candle[]):KeyLevel[]{if(c.length<20)return[];const recent=c.slice(-96), highs=recent.map(x=>x.high), lows=recent.map(x=>x.low);const out:KeyLevel[]=[{price:Math.max(...highs),type:'RESISTANCE',strength:85},{price:Math.min(...lows),type:'SUPPORT',strength:85}];const day=recent.slice(-24);out.push({price:Math.max(...day.map(x=>x.high)),type:'PDH',strength:70},{price:Math.min(...day.map(x=>x.low)),type:'PDL',strength:70});return out}
+export function obstacleMap(price:number,target:number,levels:KeyLevel[]){const lo=Math.min(price,target),hi=Math.max(price,target);return levels.filter(l=>l.price>lo&&l.price<hi).sort((a,b)=>Math.abs(a.price-price)-Math.abs(b.price-price))}

@@ -1,0 +1,2 @@
+import {Candle} from '../../types'; import {atr,ema} from '../indicators';
+export function regime(c:Candle[]){const a=atr(c),p=c.at(-1)?.close||1,e=ema(c.map(x=>x.close),20);if(!a||!e)return {name:'UNKNOWN',confidence:0};const rel=a/p;const dev=Math.abs(p-e)/p;if(rel>.02)return {name:'HIGH VOLATILITY',confidence:82};if(dev>.008)return {name:p>e?'TRENDING ↑':'TRENDING ↓',confidence:76};return {name:'RANGING',confidence:68}}
